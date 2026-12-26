@@ -1,26 +1,251 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────────
+   Covet design tokens — mirrors docs/DESIGN_SYSTEM.md §14.
+   Components reference these via Tailwind theme keys only.
+   ───────────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* brand */
+  --iris-25: #fbfaff;
+  --iris-50: #f5f2ff;
+  --iris-100: #ebe6fe;
+  --iris-200: #d8cefe;
+  --iris-300: #bca9fb;
+  --iris-400: #9b7df5;
+  --iris-500: #6544e0;
+  --iris-600: #5636c6;
+  --iris-700: #472ba3;
+  --iris-800: #392585;
+  --iris-900: #2e1f6b;
+  --primary: var(--iris-500);
+
+  /* neutrals */
+  --ink: #17151f;
+  --ink-soft: #3a3745;
+  --muted: #75727f;
+  --muted-soft: #a5a2ae;
+  --line: #ececf1;
+  --line-soft: #f1f0f4;
+  --line-strong: #d6d4dd;
+  --track: #e4e2e9;
+  --surface: #ffffff;
+  --bg: #fafafa;
+  --bg-dash: #f4f3f7;
+  --bg-subtle: #fbfafc;
+  --field: #f5f4f7;
+  --placeholder: #eae8f0;
+  --placeholder-line: #c9c6d3;
+
+  /* on dark (ink) surfaces */
+  --on-dark: #c9c7d1;
+  --on-dark-muted: #8b8895;
+  --on-dark-faint: #6c6976;
+
+  /* status */
+  --success: #2e7d53;
+  --success-bg: #e6f5ee;
+  --warning: #b4741c;
+  --warning-bg: #fbefdd;
+  --error: #c0403f;
+  --error-bg: #fdecec;
+  --info: #2c5e9e;
+  --info-bg: #eaf1fc;
+  --accent-fg: #472ba3;
+  --accent-bg: #ebe6fe;
+  --success-solid: #2e9e6b;
+  --warning-solid: #e0912f;
+  --error-solid: #e5484d;
+  --info-solid: #4c7df0;
+  --star: #e8a13a;
+
+  /* layout */
+  --container-max: 1600px;
+  --cpad: 40px;
+
+  /* radius */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 11px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --r-2xl: 22px;
+  --r-full: 999px;
+
+  /* elevation */
+  --shadow-xs: 0 1px 2px rgba(20, 18, 31, 0.05);
+  --shadow-sm: 0 4px 12px -2px rgba(20, 18, 31, 0.12);
+  --shadow-md: 0 16px 34px -14px rgba(20, 18, 31, 0.18);
+  --shadow-lg: 0 26px 64px -16px rgba(20, 18, 31, 0.28);
+  --shadow-xl: 0 40px 90px -20px rgba(20, 18, 31, 0.5);
+  --shadow-iris: 0 6px 16px -6px rgba(101, 68, 224, 0.4);
+
+  /* dashboard shell */
+  --rail-w: 64px;
+  --sidebar-w: 236px;
+  --topbar-h: 64px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (max-width: 1024px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --cpad: 24px;
+  }
+}
+@media (max-width: 640px) {
+  :root {
+    --cpad: 16px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  /* fonts (next/font variables set on <html>) */
+  --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
+  --font-display: var(--font-sora), system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
+
+  /* colors */
+  --color-iris-25: var(--iris-25);
+  --color-iris-50: var(--iris-50);
+  --color-iris-100: var(--iris-100);
+  --color-iris-200: var(--iris-200);
+  --color-iris-300: var(--iris-300);
+  --color-iris-400: var(--iris-400);
+  --color-iris-500: var(--iris-500);
+  --color-iris-600: var(--iris-600);
+  --color-iris-700: var(--iris-700);
+  --color-iris-800: var(--iris-800);
+  --color-iris-900: var(--iris-900);
+  --color-primary: var(--primary);
+
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-muted-soft: var(--muted-soft);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-track: var(--track);
+  --color-surface: var(--surface);
+  --color-bg: var(--bg);
+  --color-bg-dash: var(--bg-dash);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-field: var(--field);
+  --color-placeholder: var(--placeholder);
+  --color-placeholder-line: var(--placeholder-line);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-muted: var(--on-dark-muted);
+  --color-on-dark-faint: var(--on-dark-faint);
+
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-bg: var(--accent-bg);
+  --color-success-solid: var(--success-solid);
+  --color-warning-solid: var(--warning-solid);
+  --color-error-solid: var(--error-solid);
+  --color-info-solid: var(--info-solid);
+  --color-star: var(--star);
+
+  /* radius */
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-2xl: var(--r-2xl);
+  --radius-full: var(--r-full);
+
+  /* elevation */
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-iris: var(--shadow-iris);
+
+  /* layout */
+  --container-page: var(--container-max);
+  --spacing-cpad: var(--cpad);
+  --spacing-rail: var(--rail-w);
+  --spacing-sidebar: var(--sidebar-w);
+  --spacing-topbar: var(--topbar-h);
+}
+
+/* Not inline: these are also emitted as CSS variables (used by the toaster). */
+@theme {
+  /* type scale (rem vs 16px reference; the 17px root adds the design's ~6% zoom) */
+  --text-badge: 0.625rem;
+  --text-micro: 0.6875rem;
+  --text-meta: 0.75rem;
+  --text-small: 0.78125rem;
+  --text-ui: 0.8125rem;
+  --text-ui-lg: 0.84375rem;
+  --text-body: 0.875rem;
+  --text-body-lg: 0.9375rem;
+  --text-lead: 1rem;
+  --text-price: 1.0625rem;
+  --text-subtitle: 1.125rem;
+  --text-title: 1.1875rem;
+  --text-stat: 1.25rem;
+  --text-stat-md: 1.3125rem;
+  --text-stat-lg: 1.5rem;
+  --text-h2-sm: 1.375rem;
+  --text-h3: 1.625rem;
+  --text-logo: 1.6875rem;
+  --text-h1: 1.75rem;
+  --text-h1-lg: 1.875rem;
+  --text-h2: 1.6875rem;
+  --text-h1-xl: 2.125rem;
+  --text-promo: 2.375rem;
+  --text-display: 2.875rem;
+  --text-hero: 3.5rem;
+
+  --tracking-display: -0.02em;
+  --tracking-heading: -0.01em;
+  --tracking-caps: 0.06em;
+}
+
+/* Base styles live in a layer so Tailwind utilities can override them. */
+@layer base {
+  html {
+    font-size: 17px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink-soft);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--iris-500);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--iris-600);
+  }
+
+  ::selection {
+    background: var(--iris-100);
+    color: var(--iris-700);
+  }
+
+  input::placeholder {
+    color: var(--muted-soft);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -450px 0;
+  }
+  100% {
+    background-position: 450px 0;
+  }
 }

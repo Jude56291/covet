@@ -1,0 +1,207 @@
+// Covet — Prisma schema
+// Prisma 7: the connection URL lives in prisma.config.ts and the runtime client
+// connects through the MariaDB/MySQL driver adapter (see lib/prisma.ts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ─────────────────────────────────────────────────────────────
+// Auth & accounts
+// ─────────────────────────────────────────────────────────────
+
+enum Role {
+  CUSTOMER
+  VENDOR
+  ADMIN
+}
+
+enum VendorStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+}
+
+/// One table for every role. A VENDOR user is linked 1:1 to a Vendor (store).
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  passwordHash  String
+  role          Role      @default(CUSTOMER)
+  phone         String?
+  createdAt     DateTime  @default(now())
+
+  // Fields expected by @auth/prisma-adapter (unused with Credentials + JWT).
+  emailVerified DateTime?
+  image         String?
+
+  vendor   Vendor?
+  accounts Account[]
+  sessions Session[]
+}
+
+model Vendor {
+  id          String       @id @default(cuid())
+  userId      String       @unique
+  storeName   String
+  slug        String       @unique
+  status      VendorStatus @default(PENDING)
+  /// Short storefront descriptor, e.g. "Premium electronics".
+  tagline     String?
+  /// Denormalised from product reviews (0.0–5.0).
+  rating      Decimal      @default(0) @db.Decimal(2, 1)
+  reviewCount Int          @default(0)
+  createdAt   DateTime     @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products Product[]
+}
+
+// ─────────────────────────────────────────────────────────────
+// Catalog
+// ─────────────────────────────────────────────────────────────
+
+/// Three levels: department ("Electronics") → group ("Audio") → leaf ("Headphones").
+model Category {
+  id        String  @id @default(cuid())
+  name      String
+  slug      String  @unique
+  parentId  String?
+  sortOrder Int     @default(0)
+
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children Category[] @relation("CategoryTree")
+  products Product[]
+
+  @@index([parentId])
+}
+
+model Brand {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  slug     String    @unique
+  products Product[]
+}
+
+enum ProductStatus {
+  PENDING
+  APPROVED
+  DENIED
+}
+
+/// Every product belongs to exactly one seller (marketplace rule).
+model Product {
+  id             String        @id @default(cuid())
+  vendorId       String
+  /// Department-level category.
+  categoryId     String
+  brandId        String?
+  title          String
+  slug           String        @unique
+  description    String?       @db.Text
+  imageUrl       String?
+  price          Decimal       @db.Decimal(10, 2)
+  compareAtPrice Decimal?      @db.Decimal(10, 2)
+  stock          Int           @default(0)
+  /// Denormalised from reviews (0.0–5.0).
+  rating         Decimal       @default(0) @db.Decimal(2, 1)
+  reviewCount    Int           @default(0)
+  soldCount      Int           @default(0)
+  isFeatured     Boolean       @default(false)
+  status         ProductStatus @default(PENDING)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  vendor        Vendor         @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  category      Category       @relation(fields: [categoryId], references: [id])
+  brand         Brand?         @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  campaignItems CampaignItem[]
+
+  @@index([vendorId])
+  @@index([categoryId])
+  @@index([status, createdAt])
+}
+
+enum CampaignType {
+  FLASH_DEAL
+  DEAL_OF_DAY
+  FEATURED_DEALS
+}
+
+/// Time-boxed merchandising collections shown on the storefront.
+model Campaign {
+  id       String       @id @default(cuid())
+  type     CampaignType
+  title    String
+  startsAt DateTime
+  endsAt   DateTime
+
+  items CampaignItem[]
+
+  @@index([type, endsAt])
+}
+
+model CampaignItem {
+  id            String @id @default(cuid())
+  campaignId    String
+  productId     String
+  sortOrder     Int    @default(0)
+  /// Units allocated to the campaign (Deal of the Day progress bar).
+  quantityTotal Int?
+  quantitySold  Int    @default(0)
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, productId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// NextAuth adapter models — present so the adapter is satisfied.
+// Sessions are JWT-based; these tables stay empty for Credentials login.
+// ─────────────────────────────────────────────────────────────
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}

@@ -73,8 +73,49 @@ forms, auth, cart, and API calls — while reproducing that design exactly via t
 - Run `pnpm lint` / `pnpm typecheck` (or the repo's scripts) before considering a task done.
 - Keep this file and `DESIGN_SYSTEM.md` updated when conventions or tokens change.
 
+## Auth (implemented)
+- One `User` table, `role` enum `CUSTOMER | VENDOR | ADMIN`; vendors link 1:1 to `Vendor`
+  (`status` `PENDING | APPROVED | SUSPENDED`). Admins are seeded, never registered.
+- NextAuth v5 Credentials + **JWT** sessions (`auth.ts`). Registration and login are Server
+  Actions in `lib/auth/actions.ts`; zod schemas in `lib/auth/validation.ts` (shared client/server).
+- Route protection: `proxy.ts` (Next 16's name for middleware) **and** server guards in every
+  protected layout *and* page (`lib/auth/guards.ts`: `requireRole`, `requireApprovedVendor`).
+  Layouts don't gate pages in the App Router, so pages must call the guard too.
+- Role homes / login pages live in `lib/auth/routes.ts` — use `homeFor()` / `loginFor()`.
+- Gotcha: `signIn(..., { redirect: false })` does **not** throw on bad credentials in this beta;
+  it returns a URL with `?error=`. `credentialsSignIn()` handles that — reuse it.
+- `logging.serverFunctions` is off in `next.config.ts` so dev logs never print passwords.
+- Prisma 7: client generated to `lib/generated/prisma` (gitignored), MariaDB driver adapter,
+  DB URL in `prisma.config.ts`. Import the client from `@/lib/prisma`.
+
+## Catalog & storefront (implemented)
+- Models: `Category` (3-level tree: department → group → leaf), `Brand`, `Product` (belongs to a
+  `Vendor`, `status` PENDING/APPROVED/DENIED), `Campaign` + `CampaignItem` (FLASH_DEAL,
+  DEAL_OF_DAY, FEATURED_DEALS). Storefront queries only show APPROVED products of APPROVED vendors.
+- Read the storefront through `lib/catalog/queries.ts` (`"use cache"` + `cacheTag("catalog")`) —
+  call `revalidateTag("catalog")` after catalog mutations. Pass card data as `ProductCardData`.
+- Shell lives in `app/(storefront)/layout.tsx` (`SiteHeader`, `SiteFooter`, `QuickViewProvider`).
+- Cart & wishlist: client store `lib/store/shop.ts` (localStorage, grouped by seller). Prices
+  there are display-only — checkout must re-price on the server. No server-side cart yet.
+- Product, store, category, search, cart and checkout pages are linked but **not built yet**
+  (they hit `app/not-found.tsx`).
+- Seed data: `prisma/seed-data/catalog.ts`. `pnpm db:seed` also restarts campaign timers.
+
+## Dashboards (implemented)
+- Customer `/dashboard` (storefront shell + `AccountSidebar`), vendor `/vendor/dashboard` and admin
+  `/admin/dashboard` (shared `components/dashboard/seller-shell.tsx`: rail + sidebar + topbar).
+- Data: `lib/dashboard/queries.ts` (live: products, stores, customers, ratings, sales; vendor
+  queries scoped by the session's vendor id). Orders, wallets, chart series, delivery men,
+  notifications and in-house products have no model yet: they come from
+  `lib/dashboard/pending-figures.ts` (mockup values). Replace block by block as models land.
+- Profile edits: `lib/account/actions.ts` → `unstable_update()`; the jwt `update` trigger re-reads
+  name/email from the DB (never trusts the payload).
+- Demo logins (`pnpm db:seed`): `prisma/seed-data/accounts.ts` (customer, vendor + store "Dawson & Co.", admin).
+- Put `loading.tsx` / `error.tsx` next to the page, not in a route-group folder above it, or
+  cacheComponents flags the page's `auth()` call as uncached data outside `<Suspense>`.
+
 ## Commands
-_(fill in the repo's real scripts)_
-- Dev: `pnpm dev`
+- Dev: `pnpm dev` (MySQL must be running — XAMPP)
 - Build: `pnpm build`
-- Lint / typecheck / test: `pnpm lint` · `pnpm typecheck` · `pnpm test`
+- Lint / typecheck: `pnpm lint` · `pnpm typecheck`
+- DB: `npx prisma migrate dev --name <name>` · `npx prisma generate` · `pnpm db:seed` (admin)

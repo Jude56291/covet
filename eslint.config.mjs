@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Static design mockups (x-dc runtime) and the generated Prisma client.
+    "designs/**",
+    "lib/generated/**",
   ]),
 ]);
 

@@ -68,6 +68,21 @@ Primary button gradient / hero: `linear-gradient(135deg, #6544E0, #472BA3)` or
 Base status hues (solid, for icons/dots/chart series): success `#2E9E6B`,
 warning `#E0912F`, error `#E5484D`, info `#4C7DF0`, star/rating `#E8A13A`.
 
+### On-dark & utility neutrals (added for the storefront chrome and auth screens)
+| Token | Hex | Use |
+|---|---|---|
+| `--iris-25`          | `#FBFAFF` | faint iris wash (mega-menu rail, hero gradient end) |
+| `--on-dark`          | `#C9C7D1` | text on `--ink` (utility bar) |
+| `--on-dark-muted`    | `#8B8895` | secondary text/links on `--ink` (footer) |
+| `--on-dark-faint`    | `#6C6976` | fine print on `--ink` (copyright) |
+| `--line-strong`      | `#D6D4DD` | unchecked checkbox / control outline |
+| `--track`            | `#E4E2E9` | empty rating star, switch-off track |
+| `--placeholder`      | `#EAE8F0` | image placeholder fill |
+| `--placeholder-line` | `#C9C6D3` | image placeholder dashed border |
+
+Solid status hues are tokens too: `--success-solid`, `--warning-solid`, `--error-solid`
+(also the required-field asterisk), `--info-solid`, `--star`.
+
 ### Links
 ```css
 a { color: var(--iris-500); }
@@ -104,6 +119,40 @@ Base: `html { font-size: 17px }` (the app reads ~6% larger than default, like 11
 
 Compare-at price: `--muted-soft`, `line-through`. Prices in Sora, always.
 
+### Font-size tokens (Tailwind `text-*`)
+Defined in rem against a 16px reference, so the 17px root scales everything ~6% like the
+mockups' `zoom:1.0625`. Use these, never `text-[13px]`.
+| Token | Mockup px | Typical use |
+|---|---|---|
+| `text-badge`   | 10   | counter badges |
+| `text-micro`   | 11   | caption / uppercase labels |
+| `text-meta`    | 12   | meta, dividers |
+| `text-small`   | 12.5 | small labels, fine print |
+| `text-ui`      | 13   | controls, labels |
+| `text-ui-lg`   | 13.5 | nav links, list rows |
+| `text-body`    | 14   | body |
+| `text-body-lg` | 15   | lead paragraphs |
+| `text-lead`    | 16   | card titles, intro copy |
+| `text-price`   | 17   | product-card price |
+| `text-subtitle`| 18   | step titles |
+| `text-title`   | 19   | form-card titles |
+| `text-stat`    | 20   | countdown digits, small stat figures |
+| `text-stat-md` | 21   | dashboard wallet figures |
+| `text-stat-lg` | 24   | dashboard wallet headline figure |
+| `text-h2-sm`   | 22   | category-rail headings, popover totals |
+| `text-h3`      | 26   | section headings, small wordmark |
+| `text-logo`    | 27   | header wordmark |
+| `text-h1`      | 28   | page H1 |
+| `text-h1-lg`   | 30   | large H1 / H2 |
+| `text-h2`      | 27   | storefront section headings |
+| `text-h1-xl`   | 34   | quick-view price |
+| `text-promo`   | 38   | promo-banner headline |
+| `text-display` | 46   | hero headline (Display) |
+| `text-hero`    | 56   | hero headline |
+
+Tracking tokens: `tracking-display` (-.02em), `tracking-heading` (-.01em),
+`tracking-caps` (.06em).
+
 ---
 
 ## 4. Spacing — 8px grid
@@ -127,6 +176,7 @@ Content wrapper: `max-width: var(--container-max); margin-inline: auto; padding-
 
 | Token | px | Use |
 |---|---|---|
+| `--r-xs` | 6 | checkboxes |
 | `--r-sm` | 8 | chips, small controls, table action buttons |
 | `--r-md` | 10–11 | buttons, inputs, selects |
 | `--r-lg` | 12–14 | inner cards, popovers |
@@ -148,6 +198,7 @@ Soft, low-opacity, tinted with ink. **Prefer elevation + a hairline border over 
 | `--shadow-md` | `0 16px 34px -14px rgba(20,18,31,.18)` | card hover lift |
 | `--shadow-lg` | `0 26px 64px -16px rgba(20,18,31,.28)` | mega-menu, cart popup |
 | `--shadow-xl` | `0 40px 90px -20px rgba(20,18,31,.5)` | modal |
+| `--shadow-iris` | `0 6px 16px -6px rgba(101,68,224,.4)` | iris-tinted icon tile (wallet balance) |
 
 Card hover: `translateY(-3px)` + `--shadow-md`, `transition: box-shadow .25s, transform .25s`.
 
@@ -208,6 +259,8 @@ line is non-negotiable — it's what makes this a marketplace.
 - **Seller / Admin dashboard** — dark 64px **icon rail** + 236px white **sidebar**
   (grouped nav, uppercase group labels) + 64px topbar (sidebar toggle, breadcrumb, search,
   notifications, profile dropdown-on-hover with padding bridge) + content on `--bg-dash`.
+  Shell sizes are tokens: `--rail-w` 64px (`w-rail`), `--sidebar-w` 236px (`w-sidebar`),
+  `--topbar-h` 64px (`h-topbar`). Shared implementation: `components/dashboard/seller-shell.tsx`.
 
 ---
 
@@ -261,10 +314,14 @@ accent cards, stat-padding). Less is more; every element earns its place.
   --success:#2E7D53; --success-bg:#E6F5EE; --warning:#B4741C; --warning-bg:#FBEFDD;
   --error:#C0403F; --error-bg:#FDECEC; --info:#2C5E9E; --info-bg:#EAF1FC;
   --accent-fg:#472BA3; --accent-bg:#EBE6FE; --star:#E8A13A;
+  --success-solid:#2E9E6B; --warning-solid:#E0912F; --error-solid:#E5484D; --info-solid:#4C7DF0;
+  /* on-dark & utility */
+  --iris-25:#FBFAFF; --on-dark:#C9C7D1; --on-dark-muted:#8B8895; --on-dark-faint:#6C6976;
+  --line-strong:#D6D4DD; --track:#E4E2E9; --placeholder:#EAE8F0; --placeholder-line:#C9C6D3;
   /* layout */
   --container-max:1600px; --cpad:40px;
   /* radius */
-  --r-sm:8px; --r-md:11px; --r-lg:14px; --r-xl:18px; --r-2xl:22px; --r-full:999px;
+  --r-xs:6px; --r-sm:8px; --r-md:11px; --r-lg:14px; --r-xl:18px; --r-2xl:22px; --r-full:999px;
   /* elevation */
   --shadow-xs:0 1px 2px rgba(20,18,31,.05);
   --shadow-sm:0 4px 12px -2px rgba(20,18,31,.12);
